@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CORD · NBFC Micro-Learning</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Slab:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════════
+   TOKENS
+══════════════════════════════════════════════ */
+:root {
+  --p:        #f3aa8b;
+  --p-dark:   #e08a65;
+  --p-deeper: #c96e3f;
+  --p-light:  #fdeee6;
+  --p-mid:    #f9d4bc;
+
+  --s:        #505660;
+  --s-dark:   #3a3f48;
+  --s-deeper: #272b33;
+  --s-mid:    #7a8190;
+  --s-light:  #ecedef;
+  --s-pale:   #f4f5f6;
+
+  --white:    #fff;
+  --bg:       #f8f8f6;
+
+  --success:  #3cb46e;
+  --warn:     #f59e0b;
+
+  --card-w:   520px;
+  --card-h:   340px;
+  --radius:   14px;
+  --shadow:   0 20px 60px rgba(80,86,96,.18), 0 4px 16px rgba(80,86,96,.08);
+  --shadow-sm:0 4px 18px rgba(80,86,96,.12);
+}
+
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Roboto',sans-serif;
+  background:var(--bg);
+  color:var(--s);
+  min-height:100vh;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ══════════════════════════════════════════════
+   TOPBAR
+══════════════════════════════════════════════ */
+.topbar{
+  background:var(--s-deeper);
+  color:rgba(255,255,255,.6);
+  font-size:11.5px;
+  text-align:center;
+  padding:7px 20px;
+  letter-spacing:.2px;
+}
+.topbar a{color:var(--p);text-decoration:none;font-weight:500}
+
+/* ══════════════════════════════════════════════
+   NAV
+══════════════════════════════════════════════ */
+.nav{
+  background:var(--white);
+  border-bottom:3px solid var(--p);
+  position:sticky;top:0;z-index:100;
+  box-shadow:0 2px 12px rgba(80,86,96,.1);
+}
+.nav-inner{
+  max-width:1000px;margin:0 auto;padding:0 24px;
+  height:52px;display:flex;align-items:center;justify-content:space-between;gap:16px;
+}
+.nav-logo img{height:28px;width:auto;max-width:120px;object-fit:contain;display:block}
+.nav-right{display:flex;align-items:center;gap:14px}
+.nav-progress-wrap{
+  display:flex;align-items:center;gap:8px;
+  font-size:12px;color:var(--s-mid);font-weight:500;
+}
+.nav-prog-bar{
+  width:120px;height:6px;background:var(--s-light);border-radius:3px;overflow:hidden;
+}
+.nav-prog-fill{
+  height:100%;background:linear-gradient(90deg,var(--p-deeper),var(--p));
+  border-radius:3px;transition:width .5s cubic-bezier(.4,0,.2,1);
+  width:0%;
+}
+.nav-badge{
+  background:var(--p-light);color:var(--p-deeper);
+  border:1px solid var(--p-mid);
+  font-size:10.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;
+  padding:4px 12px;border-radius:4px;
+}
+
+/* ══════════════════════════════════════════════
+   HERO STRIP
+══════════════════════════════════════════════ */
+.hero{
+  background:linear-gradient(130deg,var(--s-deeper) 0%,var(--s-dark) 55%,var(--s) 100%);
+  padding:44px 32px 48px;position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 50% 80% at 90% 50%,rgba(243,170,139,.16) 0%,transparent 70%);
+  pointer-events:none;
+}
+.hero::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:4px;
+  background:linear-gradient(90deg,var(--p-deeper),var(--p),var(--p-mid));
+}
+.hero-inner{max-width:1000px;margin:0 auto;position:relative;z-index:1}
+.hero-chip{
+  display:inline-flex;align-items:center;gap:7px;
+  background:rgba(243,170,139,.15);border:1px solid rgba(243,170,139,.3);
+  border-radius:4px;padding:4px 12px;
+  font-size:10.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;
+  color:var(--p);margin-bottom:14px;
+}
+.hero-chip .dot{width:5px;height:5px;background:var(--p);border-radius:50%}
+.hero-title{
+  font-family:'Roboto Slab',serif;
+  font-size:clamp(22px,4vw,36px);font-weight:700;
+  color:#fff;line-height:1.2;margin-bottom:8px;
+}
+.hero-title em{font-style:italic;color:var(--p);font-weight:500}
+.hero-sub{
+  font-size:14px;font-weight:300;
+  color:rgba(255,255,255,.58);max-width:460px;line-height:1.7;
+}
+/* stats row */
+.hero-stats{
+  display:flex;gap:0;margin-top:28px;
+  border:1px solid rgba(255,255,255,.1);border-radius:10px;overflow:hidden;
+  width:fit-content;
+}
+.hstat{
+  padding:14px 24px;
+  border-right:1px solid rgba(255,255,255,.08);
+  display:flex;flex-direction:column;gap:2px;
+}
+.hstat:last-child{border-right:none}
+.hstat-v{font-family:'Roboto Slab',serif;font-size:22px;font-weight:700;color:var(--p);line-height:1}
+.hstat-l{font-size:10px;font-weight:400;color:rgba(255,255,255,.38);text-transform:uppercase;letter-spacing:.5px}
+
+/* ══════════════════════════════════════════════
+   MODULE TABS
+══════════════════════════════════════════════ */
+.module-bar{
+  background:var(--white);
+  border-bottom:1px solid var(--s-light);
+  position:sticky;top:52px;z-index:90;
+  box-shadow:0 2px 8px rgba(80,86,96,.06);
+}
+.module-bar-inner{
+  max-width:1000px;margin:0 auto;padding:0 32px;
+  display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;
+}
+.module-bar-inner::-webkit-scrollbar{display:none}
+.mod-tab{
+  flex-shrink:0;
+  padding:14px 18px;
+  border:none;background:transparent;cursor:pointer;
+  font-family:'Roboto',sans-serif;font-size:13px;font-weight:500;
+  color:var(--s-mid);
+  border-bottom:3px solid transparent;
+  transition:all .2s;display:flex;align-items:center;gap:8px;
+  white-space:nowrap;
+}
+.mod-tab:hover{color:var(--s);background:var(--p-light)}
+.mod-tab.active{color:var(--p-deeper);border-bottom-color:var(--p);background:var(--p-light)}
+.mod-dot{
+  width:18px;height:18px;border-radius:50%;
+  font-size:9px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--s-light);color:var(--s-mid);
+  flex-shrink:0;transition:all .2s;
+}
+.mod-tab.active .mod-dot{background:var(--p);color:var(--s-deeper)}
+.mod-tab.done .mod-dot{background:var(--success);color:#fff}
+
+/* ══════════════════════════════════════════════
+   MAIN LEARN AREA
+══════════════════════════════════════════════ */
+.learn-area{
+  max-width:1000px;margin:0 auto;padding:40px 32px 60px;
+  display:grid;grid-template-columns:1fr 280px;gap:40px;align-items:start;
+}
+
+/* ── CARD STAGE ── */
+.card-stage{display:flex;flex-direction:column;align-items:center;gap:24px}
+
+/* card counter */
+.card-counter{
+  display:flex;align-items:center;gap:10px;font-size:13px;font-weight:500;color:var(--s-mid);
+}
+.counter-dots{display:flex;gap:6px}
+.cdot{
+  width:8px;height:8px;border-radius:50%;background:var(--s-light);
+  transition:all .25s;
+}
+.cdot.active{background:var(--p);transform:scale(1.2)}
+.cdot.done{background:var(--p-dark)}
+
+/* 3D FLIP CARD */
+.card-scene{
+  width:var(--card-w);height:var(--card-h);
+  perspective:1200px;cursor:pointer;
+  max-width:100%;
+}
+.card-inner{
+  width:100%;height:100%;position:relative;
+  transform-style:preserve-3d;
+  transition:transform .55s cubic-bezier(.4,0,.2,1);
+}
+.card-inner.flipped{transform:rotateY(180deg)}
+
+.card-face{
+  position:absolute;inset:0;
+  border-radius:var(--radius);
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+  overflow:hidden;
+}
+
+/* FRONT */
+.card-front{
+  background:var(--white);
+  border:1px solid var(--p-mid);
+  box-shadow:var(--shadow);
+  display:flex;flex-direction:column;
+  padding:32px;
+}
+.card-front-top{
+  display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;
+}
+.card-module-tag{
+  background:var(--p-light);color:var(--p-deeper);
+  border:1px solid var(--p-mid);
+  font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;
+  padding:3px 10px;border-radius:3px;
+}
+.card-num{font-size:11px;font-weight:500;color:var(--s-mid)}
+.card-q{
+  font-family:'Roboto Slab',serif;
+  font-size:18px;font-weight:600;
+  color:var(--s-darker,#272b33);line-height:1.45;
+  flex:1;
+}
+.card-flip-hint{
+  display:flex;align-items:center;gap:6px;
+  font-size:11.5px;font-weight:500;color:var(--s-light);
+  margin-top:auto;padding-top:20px;
+}
+.card-flip-hint svg{width:14px;height:14px;animation:spinHint 2.5s ease-in-out infinite}
+@keyframes spinHint{0%,100%{transform:rotateY(0)}50%{transform:rotateY(180deg)}}
+/* decorative corner */
+.card-front::after{
+  content:'';position:absolute;bottom:0;right:0;
+  width:80px;height:80px;
+  background:linear-gradient(135deg,transparent 50%,var(--p-light) 50%);
+  border-bottom-right-radius:var(--radius);
+}
+
+/* BACK */
+.card-back{
+  background:linear-gradient(160deg,var(--s-darker,#272b33) 0%,var(--s-dark) 100%);
+  transform:rotateY(180deg);
+  box-shadow:var(--shadow);
+  display:flex;flex-direction:column;
+  padding:28px 28px 24px;
+  border:1px solid rgba(243,170,139,.2);
+  border-radius:var(--radius);
+}
+.card-back-tag{
+  background:rgba(243,170,139,.15);color:var(--p);
+  border:1px solid rgba(243,170,139,.25);
+  font-size:9.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;
+  padding:3px 9px;border-radius:3px;
+  margin-bottom:14px;align-self:flex-start;
+}
+.card-answer{
+  font-size:13.5px;font-weight:300;color:rgba(255,255,255,.82);
+  line-height:1.75;flex:1;overflow-y:auto;scrollbar-width:thin;
+  scrollbar-color:rgba(243,170,139,.3) transparent;
+}
+.card-answer::-webkit-scrollbar{width:3px}
+.card-answer::-webkit-scrollbar-thumb{background:rgba(243,170,139,.3);border-radius:2px}
+.card-answer strong{color:var(--p);font-weight:700}
+.card-answer ul{list-style:none;margin:8px 0;display:flex;flex-direction:column;gap:6px}
+.card-answer li{display:flex;align-items:flex-start;gap:8px;font-size:13px}
+.card-answer li::before{
+  content:'';width:6px;height:6px;background:var(--p);
+  border-radius:2px;flex-shrink:0;margin-top:7px;
+}
+.card-answer .hi{
+  background:rgba(243,170,139,.12);border-left:3px solid var(--p);
+  border-radius:0 4px 4px 0;padding:8px 12px;margin:10px 0;
+  font-size:12.5px;color:rgba(255,255,255,.72);font-style:italic;
+}
+.card-back-actions{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-top:16px;padding-top:14px;
+  border-top:1px solid rgba(255,255,255,.08);
+}
+.btn-gotit{
+  background:var(--p);color:var(--s-deeper);
+  border:none;border-radius:5px;padding:8px 20px;
+  font-family:'Roboto',sans-serif;font-size:13px;font-weight:700;
+  cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:6px;
+}
+.btn-gotit:hover{background:var(--p-dark);color:#fff;transform:translateY(-1px)}
+.btn-gotit.marked{background:var(--success);color:#fff}
+.btn-flip-back{
+  background:transparent;border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.5);
+  border-radius:5px;padding:7px 14px;
+  font-family:'Roboto',sans-serif;font-size:12px;cursor:pointer;
+  transition:all .2s;
+}
+.btn-flip-back:hover{border-color:var(--p);color:var(--p)}
+
+/* ── CARD NAVIGATION ── */
+.card-nav{
+  display:flex;align-items:center;gap:16px;
+}
+.btn-nav{
+  width:44px;height:44px;border-radius:50%;border:1px solid var(--s-light);
+  background:var(--white);color:var(--s);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:all .2s;
+  box-shadow:var(--shadow-sm);
+  flex-shrink:0;
+}
+.btn-nav:hover{background:var(--p-light);border-color:var(--p);color:var(--p-deeper)}
+.btn-nav:disabled{opacity:.35;cursor:not-allowed;pointer-events:none}
+.btn-flip-card{
+  flex:1;
+  padding:12px 28px;border:none;border-radius:8px;
+  background:linear-gradient(135deg,var(--p-deeper),var(--p));
+  color:var(--s-deeper);
+  font-family:'Roboto',sans-serif;font-size:14px;font-weight:700;
+  cursor:pointer;transition:all .2s;
+  box-shadow:0 4px 16px rgba(243,170,139,.35);
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.btn-flip-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(243,170,139,.4)}
+
+/* keyboard hint */
+.kb-hint{
+  font-size:11px;color:var(--s-mid);
+  display:flex;align-items:center;gap:8px;
+}
+.kb{
+  background:var(--s-light);border:1px solid var(--border,#ddd);
+  border-radius:4px;padding:2px 7px;font-size:10.5px;
+  font-family:'Roboto',monospace;font-weight:500;color:var(--s);
+}
+
+/* ══════════════════════════════════════════════
+   SIDEBAR PANEL
+══════════════════════════════════════════════ */
+.sidebar{display:flex;flex-direction:column;gap:16px;padding-top:6px}
+
+/* Progress ring */
+.prog-ring-wrap{
+  background:var(--white);border:1px solid var(--s-light);
+  border-radius:12px;padding:24px;
+  display:flex;flex-direction:column;align-items:center;gap:12px;
+  box-shadow:var(--shadow-sm);
+}
+.prog-ring-title{font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--s-mid)}
+.prog-ring-svg{width:100px;height:100px}
+.prog-ring-bg{fill:none;stroke:var(--s-light);stroke-width:8}
+.prog-ring-fill{
+  fill:none;stroke:url(#grad);stroke-width:8;
+  stroke-linecap:round;
+  stroke-dasharray:283;stroke-dashoffset:283;
+  transform:rotate(-90deg);transform-origin:50% 50%;
+  transition:stroke-dashoffset .6s cubic-bezier(.4,0,.2,1);
+}
+.prog-ring-text{font-family:'Roboto Slab',serif;font-size:22px;font-weight:700;fill:var(--s-dark)}
+.prog-ring-sub{font-size:10px;fill:var(--s-mid)}
+.prog-label{font-size:13px;font-weight:400;color:var(--s-mid);text-align:center}
+.prog-label strong{color:var(--s-dark);font-weight:700}
+
+/* module list */
+.module-list-card{
+  background:var(--white);border:1px solid var(--s-light);
+  border-radius:12px;padding:16px;box-shadow:var(--shadow-sm);
+}
+.ml-title{
+  font-size:10.5px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--s-mid);margin-bottom:12px;
+}
+.ml-item{
+  display:flex;align-items:center;gap:10px;
+  padding:8px 10px;border-radius:6px;cursor:pointer;
+  transition:all .18s;border:none;background:transparent;width:100%;text-align:left;
+  font-family:'Roboto',sans-serif;
+}
+.ml-item:hover{background:var(--p-light)}
+.ml-item.active{background:var(--p-light);border-left:3px solid var(--p)}
+.ml-check{
+  width:22px;height:22px;border-radius:50%;flex-shrink:0;
+  border:2px solid var(--s-light);
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;transition:all .2s;
+}
+.ml-item.done .ml-check{background:var(--success);border-color:var(--success);color:#fff}
+.ml-item.active .ml-check{border-color:var(--p);background:var(--p-light)}
+.ml-text{font-size:12.5px;font-weight:500;color:var(--s);line-height:1.3}
+.ml-item.active .ml-text{color:var(--p-deeper)}
+.ml-count{margin-left:auto;font-size:10.5px;color:var(--s-mid);flex-shrink:0}
+
+/* CTA card */
+.cta-card{
+  background:var(--s-deeper);border-radius:12px;padding:20px;
+  border-top:3px solid var(--p);
+}
+.cta-card h4{
+  font-family:'Roboto Slab',serif;font-size:13px;font-weight:600;
+  color:var(--p);margin-bottom:6px;
+}
+.cta-card p{
+  font-size:12px;font-weight:300;color:rgba(255,255,255,.58);
+  line-height:1.55;margin-bottom:14px;
+}
+.cta-btn{
+  display:inline-block;background:var(--p);color:var(--s-deeper);
+  text-decoration:none;font-size:12px;font-weight:700;
+  padding:7px 16px;border-radius:4px;transition:all .2s;
+}
+.cta-btn:hover{background:var(--p-dark);color:#fff}
+
+/* ══════════════════════════════════════════════
+   COMPLETION SCREEN
+══════════════════════════════════════════════ */
+.complete-screen{
+  display:none;
+  flex-direction:column;align-items:center;text-align:center;
+  padding:48px 24px;gap:20px;
+  animation:fadeUp .4s ease;
+}
+.complete-screen.show{display:flex}
+.complete-icon{
+  width:80px;height:80px;border-radius:50%;
+  background:linear-gradient(135deg,var(--p-deeper),var(--p));
+  display:flex;align-items:center;justify-content:center;
+  font-size:36px;
+  box-shadow:0 8px 32px rgba(243,170,139,.4);
+}
+.complete-title{
+  font-family:'Roboto Slab',serif;font-size:26px;font-weight:700;color:var(--s-deeper);
+}
+.complete-sub{font-size:15px;color:var(--s-mid);max-width:360px;line-height:1.65}
+.complete-stats{
+  display:flex;gap:0;border:1px solid var(--s-light);border-radius:10px;overflow:hidden;
+}
+.cstat{
+  padding:14px 24px;border-right:1px solid var(--s-light);
+  display:flex;flex-direction:column;gap:3px;align-items:center;
+}
+.cstat:last-child{border-right:none}
+.cstat-v{font-family:'Roboto Slab',serif;font-size:24px;font-weight:700;color:var(--p-deeper)}
+.cstat-l{font-size:11px;color:var(--s-mid)}
+.btn-restart{
+  background:var(--s-deeper);color:var(--white);
+  border:none;border-radius:6px;padding:12px 28px;
+  font-family:'Roboto',sans-serif;font-size:14px;font-weight:600;
+  cursor:pointer;transition:all .2s;
+}
+.btn-restart:hover{background:var(--s-dark)}
+
+/* ══════════════════════════════════════════════
+   FOOTER
+══════════════════════════════════════════════ */
+footer{
+  background:var(--s-deeper);color:rgba(255,255,255,.4);
+  padding:36px 32px;border-top:4px solid var(--p);
+}
+.footer-inner{
+  max-width:1000px;margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;
+}
+.footer-logo img{height:36px;width:auto;max-width:150px;object-fit:contain;filter:brightness(0) invert(1) opacity(.6)}
+.footer-links{display:flex;gap:16px;flex-wrap:wrap}
+.footer-links a{color:rgba(255,255,255,.38);text-decoration:none;font-size:12px;transition:color .18s}
+.footer-links a:hover{color:var(--p)}
+.footer-copy{font-size:11.5px}
+
+/* ══════════════════════════════════════════════
+   ANIMATIONS
+══════════════════════════════════════════════ */
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(14px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes slideIn{
+  from{opacity:0;transform:translateX(30px)}
+  to{opacity:1;transform:translateX(0)}
+}
+.card-scene.anim{animation:slideIn .3s cubic-bezier(.4,0,.2,1)}
+
+/* ══════════════════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════════════════ */
+@media(max-width:780px){
+  :root{--card-w:92vw;--card-h:360px}
+  .learn-area{grid-template-columns:1fr;padding:24px 16px 48px}
+  .sidebar{display:none}
+  .hero{padding:36px 20px 44px}
+  .hero-stats{flex-wrap:wrap}
+  .hstat{padding:10px 16px}
+  .nav-inner{padding:0 16px}
+  .module-bar-inner{padding:0 16px}
+  footer{padding:24px 16px}
+  .kb-hint{display:none}
+  .card-front{padding:24px}
+  .card-back{padding:20px 20px 16px}
+  .card-q{font-size:16px}
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  Dispute Resolution for the Digital Age &nbsp;·&nbsp;
+  <a href="https://resolveoncord.com" target="_blank">resolveoncord.com</a>
+</div>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-inner">
+
+    <div class="nav-right">
+      <div class="nav-progress-wrap">
+        <span id="navProgText">0 / 10</span>
+        <div class="nav-prog-bar"><div class="nav-prog-fill" id="navProgFill"></div></div>
+      </div>
+      <div class="nav-badge">NBFC · Micro-Learn</div>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-chip"><span class="dot"></span> Knowledge Series</div>
+    <h1 class="hero-title">NBFC Sector — <em>Interactive Learning</em></h1>
+    <p class="hero-sub">10 micro-learning cards across 6 modules. Flip to reveal, mark what you know, track your progress.</p>
+    <div class="hero-stats">
+      <div class="hstat"><span class="hstat-v">10</span><span class="hstat-l">Cards</span></div>
+      <div class="hstat"><span class="hstat-v">6</span><span class="hstat-l">Modules</span></div>
+      <div class="hstat"><span class="hstat-v">₹500Cr+</span><span class="hstat-l">Administered</span></div>
+      <div class="hstat"><span class="hstat-v">0</span><span class="hstat-l">Awards Set Aside</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- MODULE TABS -->
+<div class="module-bar">
+  <div class="module-bar-inner" id="moduleTabs"></div>
+</div>
+
+<!-- LEARN AREA -->
+<div class="learn-area">
+
+  <!-- CARD STAGE -->
+  <div class="card-stage" id="cardStage">
+
+    <div class="card-counter">
+      <div class="counter-dots" id="counterDots"></div>
+      <span id="counterText">Card 1 of 2</span>
+    </div>
+
+    <!-- THE CARD -->
+    <div class="card-scene" id="cardScene" onclick="flipCard()">
+      <div class="card-inner" id="cardInner">
+
+        <!-- FRONT -->
+        <div class="card-face card-front" id="cardFront">
+          <div class="card-front-top">
+            <div class="card-module-tag" id="frontTag">Module 01</div>
+            <div class="card-num" id="frontNum">1 / 2</div>
+          </div>
+          <div class="card-q" id="cardQ">Loading…</div>
+          <div class="card-flip-hint">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12a8 8 0 0114-5.3M20 12a8 8 0 01-14 5.3"/><path d="M14 7l4-2-2 4"/></svg>
+            Tap card or press Space to flip
+          </div>
+        </div>
+
+        <!-- BACK -->
+        <div class="card-face card-back" id="cardBack">
+          <div class="card-back-tag" id="backTag">Answer</div>
+          <div class="card-answer" id="cardA">…</div>
+          <div class="card-back-actions">
+            <button class="btn-flip-back" onclick="event.stopPropagation();flipCard()">↩ Flip back</button>
+            <button class="btn-gotit" id="gotitBtn" onclick="event.stopPropagation();markGotIt()">
+              ✓ Got it!
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- NAV ROW -->
+    <div class="card-nav">
+      <button class="btn-nav" id="btnPrev" onclick="prevCard()" title="Previous">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <button class="btn-flip-card" onclick="flipCard()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 12a8 8 0 0114-5.3M20 12a8 8 0 01-14 5.3"/><path d="M14 7l4-2-2 4"/></svg>
+        Flip Card
+      </button>
+      <button class="btn-nav" id="btnNext" onclick="nextCard()" title="Next">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+    </div>
+
+    <div class="kb-hint">
+      <span class="kb">←</span> Prev &nbsp;
+      <span class="kb">Space</span> Flip &nbsp;
+      <span class="kb">→</span> Next
+    </div>
+
+    <!-- COMPLETE SCREEN (hidden) -->
+    <div class="complete-screen" id="completeScreen">
+      <div class="complete-icon">🎉</div>
+      <div class="complete-title">Module Complete!</div>
+      <div class="complete-sub" id="completeMsg">You've reviewed all cards in this module. Mark cards as "Got it!" to track your mastery.</div>
+      <div class="complete-stats" id="completeStats"></div>
+      <button class="btn-restart" onclick="restartModule()">↩ Review Again</button>
+    </div>
+
+  </div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+
+    <!-- Progress Ring -->
+    <div class="prog-ring-wrap">
+      <div class="prog-ring-title">Overall Progress</div>
+      <svg class="prog-ring-svg" viewBox="0 0 100 100">
+        <defs>
+          <linearGradient id="grad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#c96e3f"/>
+            <stop offset="100%" stop-color="#f3aa8b"/>
+          </linearGradient>
+        </defs>
+        <circle class="prog-ring-bg" cx="50" cy="50" r="45"/>
+        <circle class="prog-ring-fill" id="ringFill" cx="50" cy="50" r="45"/>
+        <text class="prog-ring-text" x="50" y="48" text-anchor="middle" dominant-baseline="middle" id="ringPct">0%</text>
+        <text class="prog-ring-sub" x="50" y="62" text-anchor="middle" id="ringSub">mastered</text>
+      </svg>
+      <div class="prog-label" id="progLabel"><strong>0</strong> of 10 cards mastered</div>
+    </div>
+
+    <!-- Module List -->
+    <div class="module-list-card">
+      <div class="ml-title">Modules</div>
+      <div id="moduleList"></div>
+    </div>
+
+    <!-- CTA -->
+    <div class="cta-card">
+      <h4>Banking / NBFC at CORD</h4>
+      <p>Customised arbitration rules and automated workflows for the NBFC sector.</p>
+      <a class="cta-btn" href="https://resolveoncord.com/banking-nbfc" target="_blank">Explore →</a>
+    </div>
+
+  </aside>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+
+    <div class="footer-links">
+      <a href="https://resolveoncord.com/banking-nbfc" target="_blank">Banking / NBFC</a>
+      <a href="https://resolveoncord.com/arbitration" target="_blank">Arbitration</a>
+      <a href="https://resolveoncord.com/how-to-opt-in" target="_blank">Add CORD Clause</a>
+      <a href="https://resolveoncord.com/register-case" target="_blank">File a Case</a>
+    </div>
+    <div class="footer-copy">© 2026 CORD · Nomology Technology Private Limited</div>
+  </div>
+</footer>
+
+<script>
+/* ══════════════════════════════════════════════
+   DATA
+══════════════════════════════════════════════ */
+const MODULES = [
+  {
+    id:'m1', label:'What is an NBFC?', short:'NBFC Basics',
+    cards:[
+      {
+        q:'What is an NBFC and what role does it play in India\'s economy?',
+        a:`<p>A <strong>Non-Banking Financial Company (NBFC)</strong> is a financial institution that provides loans, credit facilities, and investment products — without holding a full banking licence.</p>
+           <ul><li>NBFCs are called <strong>"Lenders"</strong>; parties availing products are <strong>"Borrowers"</strong></li><li>Regulated by the <strong>Reserve Bank of India (RBI)</strong></li><li>Serve segments traditional banks often do not reach</li></ul>
+           <div class="hi">💡 NBFC loans are widely regarded as fuel for India's economic growth — bridging credit gaps across agriculture, MSMEs, and urban households.</div>`
+      },
+      {
+        q:'Why do borrowers choose NBFCs over traditional banks?',
+        a:`<p>Even where interest rates are higher, borrowers prefer NBFCs for practical reasons:</p>
+           <ul><li>Easier, less stringent <strong>loan approval</strong> processes</li><li><strong>Faster disbursement</strong> of funds</li><li>Willingness to lend to <strong>high-risk applicants</strong></li><li>Accessible to farmers, small businesses &amp; underserved communities</li></ul>`
+      }
+    ]
+  },
+  {
+    id:'m2', label:'Products & Rates', short:'Products',
+    cards:[
+      {
+        q:'What loan products do NBFCs typically offer?',
+        a:`<p>NBFCs serve a wide range of financial needs:</p>
+           <ul><li><strong>Personal loans</strong> — medical emergencies, marriages (often unsecured)</li><li><strong>Business &amp; Home loans</strong></li><li><strong>Vehicle loans</strong> — two-wheelers, cars, commercial vehicles</li><li><strong>Gold loans</strong> — secured against ornaments</li><li><strong>Machinery loans</strong> — tractors, construction equipment</li><li><strong>Microfinance</strong> — small-ticket credit for low-income groups</li><li><strong>Infrastructure loans</strong> — large-scale construction</li></ul>`
+      },
+      {
+        q:'Why can NBFC interest rates reach as high as 54%?',
+        a:`<p>Loan amounts range from <strong>₹10,000 to ₹50 Lakhs</strong>, averaging around ₹10 Lakhs.</p>
+           <p>Many loans are <strong>unsecured</strong> — no collateral — creating high risk for the lender. Higher rates compensate for this risk.</p>
+           <div class="hi">⚠️ While 54% appears steep, it is legally justified. Borrowers enter such contracts with full awareness, and regulators permit these rates given the risk profile.</div>`
+      }
+    ]
+  },
+  {
+    id:'m3', label:'Common Disputes', short:'Disputes',
+    cards:[
+      {
+        q:'What are the three most common dispute types in the NBFC sector?',
+        a:`<ul><li><strong>Loan defaults (NPAs)</strong> — Borrower fails to repay; loan becomes a Non-Performing Asset. Recovery requires legal adjudication. If the borrower is insolvent, only partial recovery is possible.</li><li><strong>High interest / penalty disputes</strong> — Generally unsustainable legally since borrowers entered contracts knowingly.</li><li><strong>Agricultural machinery repossession</strong> — A moral dilemma: the farmer needs the tractor to repay future debts, yet the NBFC is legally entitled to repossess it after default.</li></ul>
+            <div class="hi">⚖️ The farmer-machinery case is a rare situation where legal entitlement and equitable justice pull in opposite directions — with no easy resolution.</div>`
+      }
+    ]
+  },
+  {
+    id:'m4', label:'ODR Solutions', short:'ODR',
+    cards:[
+      {
+        q:'How does ODR solve NBFC\'s dispute management challenges?',
+        a:`<p>Traditional court litigation is too slow and expensive for high-volume, small-value NBFC disputes. ODR offers:</p>
+           <ul><li><strong>Speed</strong> — CORD resolves cases in ~75 days on average</li><li><strong>Low cost</strong> — a few thousands per case vs. lakhs in litigation</li><li><strong>Batch processing</strong> — similar cases grouped with automated notice &amp; award templates</li><li><strong>Legal enforceability</strong> — Arbitral Awards are court-recognised</li><li><strong>Scale</strong> — thousands of cases handled without burdening courts</li></ul>
+            <div class="hi">✅ CORD has administered ₹500 Cr+ in dispute value with 0 awards set aside by courts.</div>`
+      }
+    ]
+  },
+  {
+    id:'m5', label:'Key Challenges', short:'Challenges',
+    cards:[
+      {
+        q:'What are the three key challenges in NBFC arbitration today?',
+        a:`<ul><li><strong>Arbitrator appointment</strong> — A party cannot appoint its own sole arbitrator under Indian law. NBFCs must include a clause designating an independent institution like CORD. Earlier errors led to appointments being struck down.</li><li><strong>Independence concerns</strong> — Under the Arbitration &amp; Conciliation Act 1996, an arbitrator handling more than 2 cases in 3 years may raise doubts. CORD's institution-driven appointments resolve this.</li><li><strong>Awareness gaps</strong> — Some courts, lawyers &amp; NBFCs in remote areas are unaware of valid arbitration clauses, leading to untenable court challenges.</li></ul>
+            <div class="hi">⚠️ Awareness is growing rapidly. In most cases today, valid CORD arbitration clauses are upheld by courts.</div>`
+      }
+    ]
+  },
+  {
+    id:'m6', label:'Outlook', short:'Outlook',
+    cards:[
+      {
+        q:'What is "rubber-stamping" and why does it threaten ODR\'s credibility?',
+        a:`<p><strong>Rubber-stamping</strong> is when arbitrators pass awards mechanically — clicking through thousands of cases without genuinely applying their mind to each one.</p>
+           <p>Some arbitrators have reportedly awarded across <strong>10,000 cases</strong> without meaningful review.</p>
+           <div class="hi">⚠️ CORD addresses this via its first-of-its-kind AI governance framework — ensuring every arbitrator meaningfully engages with each case before issuing an award.</div>`
+      },
+      {
+        q:'How do "digital arrest" scams threaten borrower participation in ODR?',
+        a:`<p>Growing <strong>illegal "digital arrest" scams</strong> have made some borrowers mistake genuine ODR notices for fraud — causing non-participation in proceedings.</p>
+           <p>When awards are later challenged:</p>
+           <ul><li>Setting aside the award <strong>delays resolution</strong></li><li>Enforcing it may <strong>deny the borrower's right to be heard</strong></li></ul>
+           <div class="hi">💡 ODR must be conducted in a transparent, dignified manner to clearly distinguish it from fraudulent digital communications.</div>`
+      },
+      {
+        q:'What is the overall outlook for ODR in India\'s NBFC sector?',
+        a:`<p>ODR holds <strong>tremendous promise</strong> when implemented with integrity and proper safeguards.</p>
+           <ul><li>CORD is incubated at <strong>IIM Bangalore</strong></li><li>Recognised under <strong>SEBI's SmartODR</strong> framework</li><li>Winner of the <strong>JUST AI Award</strong> for responsible AI</li><li>₹500 Cr+ dispute value administered with <strong>0 awards set aside</strong></li></ul>
+           <div class="hi">✅ ODR is a potential boon — if utilised properly. Start with a well-drafted CORD arbitration clause and a commitment to fair proceedings.</div>`
+      }
+    ]
+  }
+];
+
+/* ══════════════════════════════════════════════
+   STATE
+══════════════════════════════════════════════ */
+let curMod   = 0;
+let curCard  = 0;
+let isFlipped = false;
+const masteredSet = new Set(); // "modIdx-cardIdx"
+
+function cardKey(m,c){ return `${m}-${c}`; }
+function totalCards(){ return MODULES.reduce((s,m)=>s+m.cards.length,0); }
+function masteredCount(){ return masteredSet.size; }
+
+/* ══════════════════════════════════════════════
+   RENDER
+══════════════════════════════════════════════ */
+function renderAll(){
+  renderTabs();
+  renderModuleList();
+  loadCard(false);
+  updateProgress();
+}
+
+function renderTabs(){
+  const el = document.getElementById('moduleTabs');
+  el.innerHTML = MODULES.map((m,i)=>{
+    const done = m.cards.every((_,ci)=>masteredSet.has(cardKey(i,ci)));
+    return `<button class="mod-tab${i===curMod?' active':''}${done?' done':''}"
+      onclick="goModule(${i})">
+      <span class="mod-dot">${done?'✓':(i+1)}</span>
+      ${m.short}
+    </button>`;
+  }).join('');
+}
+
+function renderModuleList(){
+  const el = document.getElementById('moduleList');
+  el.innerHTML = MODULES.map((m,i)=>{
+    const done = m.cards.every((_,ci)=>masteredSet.has(cardKey(i,ci)));
+    return `<button class="ml-item${i===curMod?' active':''}${done?' done':''}"
+      onclick="goModule(${i})">
+      <div class="ml-check">${done?'✓':''}</div>
+      <div class="ml-text">${m.label}</div>
+      <div class="ml-count">${m.cards.length}</div>
+    </button>`;
+  }).join('');
+}
+
+function loadCard(animate){
+  const mod  = MODULES[curMod];
+  const card = mod.cards[curCard];
+  const key  = cardKey(curMod,curCard);
+
+  // reset flip
+  if(isFlipped){ isFlipped=false; document.getElementById('cardInner').classList.remove('flipped'); }
+
+  // populate
+  document.getElementById('frontTag').textContent = `Module 0${curMod+1}`;
+  document.getElementById('frontNum').textContent  = `${curCard+1} / ${mod.cards.length}`;
+  document.getElementById('cardQ').textContent     = card.q;
+  document.getElementById('backTag').textContent   = mod.label;
+  document.getElementById('cardA').innerHTML       = card.a;
+
+  // got it button
+  const gb = document.getElementById('gotitBtn');
+  if(masteredSet.has(key)){
+    gb.textContent='✓ Mastered'; gb.classList.add('marked');
+  } else {
+    gb.innerHTML='✓ Got it!'; gb.classList.remove('marked');
+  }
+
+  // dots
+  const dc = document.getElementById('counterDots');
+  dc.innerHTML = mod.cards.map((_,i)=>`<div class="cdot${i===curCard?' active':masteredSet.has(cardKey(curMod,i))?' done':''}"></div>`).join('');
+  document.getElementById('counterText').textContent = `Card ${curCard+1} of ${mod.cards.length}`;
+
+  // nav buttons
+  const isFirst = curCard===0 && curMod===0;
+  const isLast  = curCard===mod.cards.length-1 && curMod===MODULES.length-1;
+  document.getElementById('btnPrev').disabled = (curCard===0 && curMod===0);
+  document.getElementById('btnNext').disabled = isLast;
+
+  // complete screen
+  const done = mod.cards.every((_,ci)=>masteredSet.has(cardKey(curMod,ci)));
+  if(done && curCard===mod.cards.length-1 && isFlipped){
+    showComplete();
+  }
+
+  // animate
+  if(animate){
+    const s=document.getElementById('cardScene');
+    s.classList.remove('anim');
+    void s.offsetWidth;
+    s.classList.add('anim');
+  }
+}
+
+function showComplete(){
+  const mod = MODULES[curMod];
+  const mastered = mod.cards.filter((_,ci)=>masteredSet.has(cardKey(curMod,ci))).length;
+  document.getElementById('completeStats').innerHTML=`
+    <div class="cstat"><div class="cstat-v">${mod.cards.length}</div><div class="cstat-l">Cards</div></div>
+    <div class="cstat"><div class="cstat-v">${mastered}</div><div class="cstat-l">Mastered</div></div>
+    <div class="cstat"><div class="cstat-v">${Math.round(mastered/mod.cards.length*100)}%</div><div class="cstat-l">Score</div></div>
+  `;
+  document.getElementById('completeMsg').textContent=`Module "${mod.label}" complete! You've mastered ${mastered} of ${mod.cards.length} cards.`;
+  document.getElementById('completeScreen').classList.add('show');
+  document.getElementById('cardScene').style.opacity='0';
+  document.getElementById('cardScene').style.pointerEvents='none';
+}
+
+function hideComplete(){
+  document.getElementById('completeScreen').classList.remove('show');
+  document.getElementById('cardScene').style.opacity='';
+  document.getElementById('cardScene').style.pointerEvents='';
+}
+
+function restartModule(){
+  // remove mastery for this module
+  MODULES[curMod].cards.forEach((_,ci)=>masteredSet.delete(cardKey(curMod,ci)));
+  curCard=0;
+  hideComplete();
+  loadCard(false);
+  updateProgress();
+  renderTabs();
+  renderModuleList();
+}
+
+function updateProgress(){
+  const total   = totalCards();
+  const learned = masteredCount();
+  const pct     = total?Math.round(learned/total*100):0;
+
+  // nav bar
+  document.getElementById('navProgFill').style.width=pct+'%';
+  document.getElementById('navProgText').textContent=`${learned} / ${total}`;
+
+  // ring
+  const r=45, circ=2*Math.PI*r;
+  const offset=circ-(pct/100)*circ;
+  document.getElementById('ringFill').style.strokeDashoffset=offset;
+  document.getElementById('ringPct').textContent=pct+'%';
+  document.getElementById('progLabel').innerHTML=`<strong>${learned}</strong> of ${total} cards mastered`;
+}
+
+/* ══════════════════════════════════════════════
+   ACTIONS
+══════════════════════════════════════════════ */
+function flipCard(){
+  isFlipped=!isFlipped;
+  document.getElementById('cardInner').classList.toggle('flipped',isFlipped);
+}
+
+function markGotIt(){
+  const key=cardKey(curMod,curCard);
+  const gb=document.getElementById('gotitBtn');
+  if(masteredSet.has(key)){
+    masteredSet.delete(key);
+    gb.innerHTML='✓ Got it!'; gb.classList.remove('marked');
+  } else {
+    masteredSet.add(key);
+    gb.textContent='✓ Mastered'; gb.classList.add('marked');
+  }
+  updateProgress();
+  renderTabs();
+  renderModuleList();
+  // check completion
+  const mod=MODULES[curMod];
+  const done=mod.cards.every((_,ci)=>masteredSet.has(cardKey(curMod,ci)));
+  if(done && curCard===mod.cards.length-1){ showComplete(); }
+}
+
+function nextCard(){
+  hideComplete();
+  const mod=MODULES[curMod];
+  if(curCard<mod.cards.length-1){ curCard++; loadCard(true); }
+  else if(curMod<MODULES.length-1){ curMod++; curCard=0; loadCard(true); renderTabs(); renderModuleList(); }
+}
+
+function prevCard(){
+  hideComplete();
+  if(curCard>0){ curCard--; loadCard(true); }
+  else if(curMod>0){ curMod--; curCard=MODULES[curMod].cards.length-1; loadCard(true); renderTabs(); renderModuleList(); }
+}
+
+function goModule(i){
+  curMod=i; curCard=0;
+  hideComplete();
+  loadCard(true);
+  renderTabs();
+  renderModuleList();
+}
+
+/* ══════════════════════════════════════════════
+   KEYBOARD
+══════════════════════════════════════════════ */
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowDown') nextCard();
+  else if(e.key==='ArrowLeft'||e.key==='ArrowUp') prevCard();
+  else if(e.key===' '){ e.preventDefault(); flipCard(); }
+});
+
+/* INIT */
+renderAll();
+</script>
+</body>
+</html>
