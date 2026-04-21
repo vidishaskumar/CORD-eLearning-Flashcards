@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CORD Rules of Arbitration – Flashcards</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --orange: #E07840;
+    --orange-light: #F5956A;
+    --orange-dark: #C05E28;
+    --charcoal: #2B2B2B;
+    --slate: #4A4A5A;
+    --cream: #FAF7F2;
+    --warm-white: #FFFDF9;
+    --card-shadow: 0 8px 40px rgba(44,44,44,0.13);
+    --card-hover: 0 16px 60px rgba(44,44,44,0.20);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--charcoal);
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--charcoal);
+    padding: 16px 40px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+  }
+  .logo-img {
+    height: 52px;
+    width: auto;
+    display: block;
+    filter: brightness(1.05);
+  }
+  .logo-divider {
+    width: 1px; height: 36px;
+    background: rgba(255,255,255,0.18);
+  }
+  header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    color: #fff;
+    letter-spacing: 0.02em;
+  }
+  header h1 span { color: var(--orange-light); }
+  .header-right {
+    margin-left: auto;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .card-counter {
+    font-size: 13px; font-weight: 500;
+    color: #aaa;
+    letter-spacing: 0.05em;
+  }
+  .card-counter strong { color: var(--orange-light); }
+
+  /* ── Progress bar ── */
+  .progress-bar-wrap {
+    background: #444;
+    height: 4px;
+  }
+  #progress-bar {
+    background: linear-gradient(90deg, var(--orange), var(--orange-light));
+    height: 100%;
+    width: 0%;
+    transition: width 0.4s ease;
+  }
+
+  /* ── Controls ── */
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 28px 40px 16px;
+    flex-wrap: wrap;
+  }
+  .controls label {
+    font-size: 13px; font-weight: 500;
+    color: var(--slate); text-transform: uppercase; letter-spacing: 0.08em;
+  }
+  .filter-btn {
+    padding: 7px 18px;
+    border-radius: 30px;
+    border: 2px solid transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: #fff;
+    color: var(--slate);
+    border-color: #ddd;
+  }
+  .filter-btn:hover { border-color: var(--orange); color: var(--orange); }
+  .filter-btn.active { background: var(--orange); color: #fff; border-color: var(--orange); }
+  .btn-shuffle {
+    padding: 7px 18px;
+    border-radius: 30px;
+    border: 2px solid var(--charcoal);
+    background: var(--charcoal);
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-shuffle:hover { background: var(--slate); border-color: var(--slate); }
+
+  /* ── Stats banner ── */
+  .stats-banner {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    padding: 0 40px 20px;
+  }
+  .stat { text-align: center; }
+  .stat-num { font-size: 26px; font-weight: 600; color: var(--charcoal); }
+  .stat-num.orange { color: var(--orange); }
+  .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: #999; }
+
+  /* ── Deck area ── */
+  .deck-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 40px 40px;
+  }
+
+  /* ── Flashcard ── */
+  .flashcard-viewport {
+    perspective: 1200px;
+    width: 100%;
+    max-width: 700px;
+    height: 380px;
+    cursor: pointer;
+  }
+  .flashcard-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(0.4,0,0.2,1);
+  }
+  .flashcard-viewport.flipped .flashcard-inner {
+    transform: rotateY(180deg);
+  }
+  .face {
+    position: absolute;
+    inset: 0;
+    border-radius: 16px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 36px 44px;
+    box-shadow: var(--card-shadow);
+    transition: box-shadow 0.2s;
+  }
+  .flashcard-viewport:hover .face { box-shadow: var(--card-hover); }
+
+  /* Front face */
+  .face-front {
+    background: var(--warm-white);
+    border-top: 5px solid var(--orange);
+    justify-content: space-between;
+  }
+  .face-front .rule-tag {
+    font-size: 11px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.12em;
+    color: var(--orange);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .face-front .rule-tag::after {
+    content: ''; flex: 1; height: 1px; background: #eee;
+  }
+  .face-front .question {
+    font-family: 'DM Serif Display', serif;
+    font-size: 24px;
+    line-height: 1.4;
+    color: var(--charcoal);
+    flex: 1;
+    display: flex;
+    align-items: center;
+    padding: 16px 0;
+  }
+  .face-front .hint {
+    font-size: 12px;
+    color: #bbb;
+    text-align: center;
+    letter-spacing: 0.06em;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .hint-icon { font-size: 16px; }
+
+  /* Back face */
+  .face-back {
+    background: var(--charcoal);
+    transform: rotateY(180deg);
+    justify-content: space-between;
+    overflow: hidden;
+  }
+  .face-back::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: rgba(224,120,64,0.08);
+    pointer-events: none;
+  }
+  .face-back .back-tag {
+    font-size: 11px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.12em;
+    color: var(--orange-light);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .face-back .back-tag::after {
+    content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.1);
+  }
+  .face-back .answer {
+    font-size: 15px;
+    line-height: 1.7;
+    color: #e0e0e0;
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 0;
+    scrollbar-width: thin;
+    scrollbar-color: var(--orange) transparent;
+  }
+  .face-back .answer::-webkit-scrollbar { width: 4px; }
+  .face-back .answer::-webkit-scrollbar-thumb { background: var(--orange); border-radius: 2px; }
+  .face-back .answer ul { padding-left: 16px; }
+  .face-back .answer li { margin-bottom: 6px; }
+  .face-back .answer strong { color: var(--orange-light); }
+  .face-back .back-hint {
+    font-size: 12px; color: #666;
+    text-align: center; letter-spacing: 0.06em;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+
+  /* Category tag chips on back */
+  .category-chip {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px; font-weight: 500;
+    background: rgba(224,120,64,0.2);
+    color: var(--orange-light);
+    border: 1px solid rgba(224,120,64,0.3);
+    margin-bottom: 10px;
+  }
+
+  /* ── Navigation ── */
+  .nav-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 24px;
+    width: 100%;
+    max-width: 700px;
+    justify-content: space-between;
+  }
+  .nav-btn {
+    padding: 12px 28px;
+    border-radius: 10px;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px; font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .nav-btn.prev {
+    background: #fff;
+    color: var(--charcoal);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    border: 2px solid #e8e8e8;
+  }
+  .nav-btn.prev:hover { border-color: var(--orange); color: var(--orange); }
+  .nav-btn.next {
+    background: var(--orange);
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(224,120,64,0.4);
+  }
+  .nav-btn.next:hover { background: var(--orange-dark); box-shadow: 0 4px 20px rgba(224,120,64,0.5); }
+  .nav-btn:disabled {
+    opacity: 0.35; cursor: not-allowed;
+  }
+  .nav-btn:disabled:hover {
+    background: #fff; border-color: #e8e8e8; color: var(--charcoal);
+  }
+  .nav-btn.next:disabled:hover { background: var(--orange); }
+
+  /* Self-test buttons */
+  .self-test {
+    display: flex; gap: 10px;
+  }
+  .test-btn {
+    padding: 9px 18px;
+    border-radius: 8px;
+    border: 2px solid;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .test-btn.know { border-color: #3DAA6B; color: #3DAA6B; background: #fff; }
+  .test-btn.know:hover { background: #3DAA6B; color: #fff; }
+  .test-btn.review { border-color: #E05C5C; color: #E05C5C; background: #fff; }
+  .test-btn.review:hover { background: #E05C5C; color: #fff; }
+
+  /* ── Grid view ── */
+  .grid-toggle {
+    padding: 7px 18px;
+    border-radius: 30px;
+    border: 2px solid #ddd;
+    background: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 500;
+    cursor: pointer;
+    color: var(--slate);
+    transition: all 0.2s;
+  }
+  .grid-toggle:hover { border-color: var(--orange); color: var(--orange); }
+  .grid-toggle.active { background: var(--charcoal); color: #fff; border-color: var(--charcoal); }
+
+  #grid-view {
+    display: none;
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 40px 60px;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+  #grid-view.visible { display: grid; }
+  .grid-card {
+    background: var(--warm-white);
+    border-radius: 10px;
+    border-top: 3px solid var(--orange);
+    padding: 20px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .grid-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
+  .grid-card .gc-rule { font-size: 11px; color: var(--orange); font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px; }
+  .grid-card .gc-q { font-family: 'DM Serif Display', serif; font-size: 15px; color: var(--charcoal); line-height: 1.4; }
+
+  /* ── Completion screen ── */
+  #complete-screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 40px;
+    text-align: center;
+  }
+  #complete-screen.visible { display: flex; }
+  #complete-screen .trophy { font-size: 64px; margin-bottom: 20px; }
+  #complete-screen h2 { font-family: 'DM Serif Display', serif; font-size: 36px; color: var(--charcoal); margin-bottom: 12px; }
+  #complete-screen p { font-size: 16px; color: var(--slate); margin-bottom: 28px; }
+  .restart-btn {
+    padding: 14px 36px;
+    border-radius: 10px;
+    background: var(--orange);
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px; font-weight: 600;
+    border: none; cursor: pointer;
+    box-shadow: 0 4px 16px rgba(224,120,64,0.4);
+    transition: all 0.2s;
+  }
+  .restart-btn:hover { background: var(--orange-dark); }
+
+  /* ── Responsive ── */
+  @media (max-width: 600px) {
+    header { padding: 18px 20px; }
+    header h1 { font-size: 15px; }
+    .controls, .stats-banner, .deck-area { padding-left: 16px; padding-right: 16px; }
+    .flashcard-viewport { height: 320px; }
+    .face { padding: 24px 24px; }
+    .face-front .question { font-size: 18px; }
+    .nav-row { flex-wrap: wrap; justify-content: center; }
+    .self-test { display: none; }
+    #grid-view { padding: 0 16px 40px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header>
+  <img class="logo-img" src="data:image/webp;base64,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" alt="CORD - Centre for Online Resolution of Disputes">
+  <div class="logo-divider"></div>
+  <h1>Rules of Arbitration &nbsp;<span>Flashcards</span></h1>
+  <div class="header-right">
+    <span class="card-counter">Card <strong id="hdr-current">1</strong> of <strong id="hdr-total">—</strong></span>
+    <button class="grid-toggle" id="gridToggleBtn" onclick="toggleGrid()">☰ All Cards</button>
+  </div>
+</header>
+<div class="progress-bar-wrap"><div id="progress-bar"></div></div>
+
+<!-- Controls -->
+<div class="controls">
+  <span class="label">Filter:</span>
+  <button class="filter-btn active" onclick="setFilter('all', this)">All Rules</button>
+  <button class="filter-btn" onclick="setFilter('initiation', this)">Initiation</button>
+  <button class="filter-btn" onclick="setFilter('tribunal', this)">Tribunal</button>
+  <button class="filter-btn" onclick="setFilter('procedure', this)">Procedure</button>
+  <button class="filter-btn" onclick="setFilter('award', this)">Award & Fees</button>
+  <button class="filter-btn" onclick="setFilter('review', this)">⭐ Review</button>
+  <button class="btn-shuffle" onclick="shuffleDeck()">⇄ Shuffle</button>
+</div>
+
+<!-- Stats -->
+<div class="stats-banner">
+  <div class="stat"><div class="stat-num orange" id="stat-known">0</div><div class="stat-label">Known</div></div>
+  <div class="stat"><div class="stat-num" id="stat-total-s">0</div><div class="stat-label">Total</div></div>
+  <div class="stat"><div class="stat-num" id="stat-review">0</div><div class="stat-label">Review</div></div>
+</div>
+
+<!-- Deck -->
+<div class="deck-area" id="deck-area">
+  <div class="flashcard-viewport" id="flashcard" onclick="flipCard()">
+    <div class="flashcard-inner" id="card-inner">
+      <div class="face face-front" id="face-front">
+        <div class="rule-tag" id="rule-tag">Rule —</div>
+        <div class="question" id="question-text">Loading…</div>
+        <div class="hint"><span class="hint-icon">↻</span> Click to reveal answer</div>
+      </div>
+      <div class="face face-back" id="face-back">
+        <div class="back-tag" id="back-category">Answer</div>
+        <div class="answer" id="answer-text"></div>
+        <div class="back-hint"><span class="hint-icon">↻</span> Click to flip back</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="nav-btn prev" id="prevBtn" onclick="prevCard()">← Prev</button>
+    <div class="self-test">
+      <button class="test-btn know" onclick="markKnown()">✓ Got it</button>
+      <button class="test-btn review" onclick="markReview()">★ Review</button>
+    </div>
+    <button class="nav-btn next" id="nextBtn" onclick="nextCard()">Next →</button>
+  </div>
+</div>
+
+<!-- Completion screen -->
+<div id="complete-screen">
+  <div class="trophy">🏆</div>
+  <h2>Deck Complete!</h2>
+  <p id="complete-msg">You reviewed all the cards in this set.</p>
+  <button class="restart-btn" onclick="restartDeck()">Restart Deck</button>
+</div>
+
+<!-- Grid View -->
+<div id="grid-view"></div>
+
+<script>
+// ── Flashcard Data ──────────────────────────────────────────
+const ALL_CARDS = [
+  // INITIATION
+  {
+    rule: "Rule 1",
+    category: "initiation",
+    question: "What is the full name of these rules and when do they apply?",
+    answer: `<strong>Centre for Online Resolution of Disputes Rules of Arbitration</strong> (CORD Rules).<br><br>
+    They apply when parties agree to:<ul>
+    <li>Refer disputes to <strong>CORD</strong> for arbitration, or</li>
+    <li>Conduct arbitration <strong>in accordance with the Rules</strong>.</li></ul>
+    Rule 9, 10 & 11 also apply when parties only request CORD to <strong>appoint arbitrators</strong>.`
+  },
+  {
+    rule: "Rule 1.04",
+    category: "initiation",
+    question: "Which version of the CORD Rules governs an arbitration?",
+    answer: `The version <strong>in force on the date the arbitration is initiated</strong>.<br><br>
+    Actions on the Online Platform are subject to the Rules <strong>in force on the date that specific action is taken</strong>.`
+  },
+  {
+    rule: "Rule 2",
+    category: "initiation",
+    question: "What is 'Priority Sector Arbitration' under the CORD Rules?",
+    answer: `An arbitration arising out of a relationship between a <strong>body incorporate and its customer</strong> in:<br>
+    <ul><li>Banking</li><li>Insurance</li><li>Rental</li><li>E-commerce</li></ul>
+    <strong>Excludes</strong> disputes between a body incorporate and its suppliers, vendors, distributors or similar actors — even if those arise in the same sectors.`
+  },
+  {
+    rule: "Rule 2",
+    category: "initiation",
+    question: "Define 'International Commercial Arbitration' under the CORD Rules.",
+    answer: `A <strong>commercial arbitration between parties</strong> where the <strong>nationality, habitual place of residence, or place of incorporation</strong> of <strong>all</strong> parties is <strong>not in the same country</strong>.`
+  },
+  {
+    rule: "Rule 3",
+    category: "initiation",
+    question: "What are the permitted modes of service of correspondence under Rule 3?",
+    answer: `<ul>
+    <li>Posting in a <strong>Virtual Hearing Room</strong> accessible to the recipient</li>
+    <li><strong>Electronic communication</strong>: email, SMS, WhatsApp, Telegram, etc.</li>
+    <li><strong>Postal or courier service</strong></li>
+    <li><strong>By hand</strong></li>
+    <li>Any other means providing a <strong>record of delivery</strong></li></ul>`
+  },
+  {
+    rule: "Rule 3",
+    category: "initiation",
+    question: "When is correspondence deemed received under Rule 3?",
+    answer: `<ul>
+    <li><strong>Virtual Hearing Room post / Electronic:</strong> Day it is <strong>dispatched</strong> (Rule 3.02(a)(b))</li>
+    <li><strong>Personal / place of business delivery:</strong> Day it is <strong>delivered</strong> (Rule 3.02(c))</li>
+    <li><strong>Last known address (attempted):</strong> Day delivery is <strong>attempted</strong> (Rule 3.02(d))</li></ul>
+    Service on a party's <strong>legal representative</strong> is deemed service on the party.`
+  },
+  {
+    rule: "Rule 4",
+    category: "initiation",
+    question: "How can a Claimant file a Notice of Arbitration under the CORD Rules?",
+    answer: `Two options:<br>
+    <strong>Option A:</strong> File via the <em>"Register New Case"</em> link at <strong>www.resolveoncord.com</strong> and follow prescribed steps.<br><br>
+    <strong>Option B:</strong> Email a template to <strong>registrar@resolveoncord.com</strong>, then upload details on the link provided by CORD to generate the Notice.`
+  },
+  {
+    rule: "Rule 4.02",
+    category: "initiation",
+    question: "List 8 key items that must be included in a Notice of Arbitration.",
+    answer: `<ul>
+    <li>Demand for arbitration</li>
+    <li>Names, addresses & email of parties</li>
+    <li>Reference to the <strong>arbitration agreement</strong> and a copy</li>
+    <li>Description of the <strong>dispute and basis of claims</strong></li>
+    <li>Clear statement of <strong>reliefs claimed</strong></li>
+    <li>Quantification of the <strong>claim amount</strong></li>
+    <li>Statement on <strong>urgent interim relief</strong> (if any)</li>
+    <li>Proposal for <strong>number/nomination of arbitrators</strong>, seat, applicable law, language</li></ul>`
+  },
+  {
+    rule: "Rule 4.03–4.04",
+    category: "initiation",
+    question: "When does arbitration commence under the CORD Rules?",
+    answer: `The date on which <strong>both</strong> of the following are received by CORD:<br>
+    <ul><li>The <strong>complete Notice of Arbitration</strong>, and</li>
+    <li>The <strong>entirety of the applicable fees</strong> (unless otherwise agreed)</li></ul>
+    CORD may refuse to register a case if fees are not paid, and may close the file if the Claimant refuses payment even on an extended date.`
+  },
+  {
+    rule: "Rule 5",
+    category: "initiation",
+    question: "What does CORD do upon receiving a Notice of Arbitration?",
+    answer: `<ul>
+    <li>Register the case and assign a <strong>unique case reference number</strong></li>
+    <li>Designate a <strong>case manager</strong></li>
+    <li>Dispatch notice to the <strong>Respondent(s)</strong> with instructions to access case documents</li>
+    <li>Track delivery and maintain a <strong>dispatch/delivery log</strong> on the platform</li></ul>
+    Notice is sent first by <strong>email, SMS, and WhatsApp</strong>; a physical copy may follow depending on Registrar's assessment.`
+  },
+  {
+    rule: "Rule 6",
+    category: "initiation",
+    question: "What is the Primary Virtual Hearing Room and when is it created?",
+    answer: `A <strong>dedicated, private and secure virtual room</strong> for the case.<br><br>
+    Created on the <strong>earlier</strong> of:<ul>
+    <li>Any Respondent accessing the CORD Platform (Rule 7.01), or</li>
+    <li>Appointment of the Arbitrator(s)</li></ul>
+    All parties and the Registrar have access; the Registrar assists with administrative/technical matters but does not participate in video conferences unless jointly requested.`
+  },
+  {
+    rule: "Rule 6.03",
+    category: "initiation",
+    question: "What are the three types of Private Virtual Hearing Rooms CORD can create?",
+    answer: `<ul>
+    <li><strong>Claimant Break-out Room</strong> – for Claimant(s) and invited persons</li>
+    <li><strong>Respondent Break-out Room</strong> – for Respondent(s) and invited persons</li>
+    <li><strong>Arbitrator Break-out Room</strong> – for the Tribunal (including Tribunal Secretaries)</li></ul>
+    Each is created within <strong>1 working day</strong> of the request + payment of requisite fees.`
+  },
+  // TRIBUNAL
+  {
+    rule: "Rule 7",
+    category: "tribunal",
+    question: "What must a Respondent's Response to the Notice of Arbitration include, and by when?",
+    answer: `Filed within <strong>14 days</strong> of receipt of the Notice. Must include:<ul>
+    <li>Confirmation or <strong>denial of claims</strong></li>
+    <li>Comments on <strong>jurisdiction</strong></li>
+    <li>Details of any <strong>counterclaim</strong> and reliefs sought</li>
+    <li>Comments on <strong>urgent interim relief</strong> sought (if any)</li>
+    <li>Comments on <strong>arbitrator nomination</strong></li>
+    <li>Any other comments on the Notice</li></ul>`
+  },
+  {
+    rule: "Rule 8",
+    category: "tribunal",
+    question: "When must the Claimant file a Reply to a Respondent's counterclaim?",
+    answer: `Within <strong>10 days</strong> of receipt of the Response to the Notice of Arbitration.<br><br>
+    Where no counterclaim but a counter-proposal for sole arbitrator is made, the Claimant must respond within <strong>5 days</strong>.<br><br>
+    The Reply must confirm/deny counterclaims and comment on any counter-proposal for arbitrator.`
+  },
+  {
+    rule: "Rule 9.01–9.03",
+    category: "tribunal",
+    question: "What is the default composition of the Tribunal under the CORD Rules?",
+    answer: `<strong>Sole arbitrator</strong> appointed by CORD (unless parties agree otherwise).<br><br>
+    If parties agree on a <strong>three-arbitrator Tribunal</strong>:<ul>
+    <li>Claimant(s) together nominate <strong>one</strong></li>
+    <li>Respondent(s) together nominate <strong>one</strong></li>
+    <li>Those two nominees jointly nominate the <strong>Presiding Arbitrator</strong></li></ul>`
+  },
+  {
+    rule: "Rule 9.04–9.06",
+    category: "tribunal",
+    question: "When does CORD appoint arbitrators on its own?",
+    answer: `<ul>
+    <li>If a party-nominated arbitrator is not nominated within <strong>14 days</strong> of when nomination was due — CORD appoints</li>
+    <li>If Claimants fail to nominate at NOA stage — CORD appoints <strong>all three</strong></li>
+    <li>If Respondents fail to nominate within Response deadline — CORD appoints <strong>all three</strong></li>
+    <li>If two party nominees fail to agree on a Presiding Arbitrator within <strong>14 days</strong> of second appointment — CORD appoints</li></ul>`
+  },
+  {
+    rule: "Rule 9.08",
+    category: "tribunal",
+    question: "What confirmations must an Arbitrator provide before CORD confirms their appointment?",
+    answer: `The Arbitrator must confirm:<ul>
+    <li>Ability to commit <strong>sufficient time</strong></li>
+    <li>Agreement to abide by the <strong>Rules and time limits</strong></li>
+    <li>Acceptance of the <strong>fee schedule</strong></li>
+    <li>Absence of any <strong>conflict of interest</strong>; disclosure of any circumstances giving rise to justifiable doubts about independence or impartiality</li></ul>`
+  },
+  {
+    rule: "Rule 9.07",
+    category: "tribunal",
+    question: "How quickly must CORD constitute the Tribunal when urgent interim relief is requested?",
+    answer: `Within <strong>2 working days</strong> of the later of:<ul>
+    <li>Receipt of the <strong>Notice of Arbitration</strong>, or</li>
+    <li>Receipt of the <strong>fees payable to appoint the Tribunal</strong></li></ul>`
+  },
+  {
+    rule: "Rule 9.11–9.12",
+    category: "tribunal",
+    question: "What independence obligations apply to arbitrators under the CORD Rules?",
+    answer: `<ul>
+    <li>Must remain <strong>independent and impartial</strong> at all times</li>
+    <li>Must <strong>immediately disclose</strong> any circumstances that may give rise to justifiable doubts</li>
+    <li><strong>No ex parte communication</strong> with any party about the case</li>
+    <li>Communication with a proposed nominee is limited to <strong>general nature of dispute, value, qualifications, availability, and conflict</strong></li></ul>`
+  },
+  {
+    rule: "Rule 10",
+    category: "tribunal",
+    question: "On what grounds can an arbitrator's appointment be challenged?",
+    answer: `<ul>
+    <li>Circumstances giving rise to <strong>justifiable doubts</strong> as to independence or impartiality</li>
+    <li>Arbitrator does not possess the <strong>agreed requisite qualifications</strong></li></ul>
+    A party can only challenge an arbitrator it <strong>nominated</strong> on grounds it <strong>could not have reasonably known</strong> at the time of nomination.<br><br>
+    Challenge must be made within <strong>14 days</strong> of becoming aware of the grounds.`
+  },
+  {
+    rule: "Rule 10",
+    category: "tribunal",
+    question: "What happens after a challenge to an arbitrator is filed?",
+    answer: `<ul>
+    <li>Registrar creates a <strong>Challenge Virtual Hearing Room</strong></li>
+    <li>Other party and arbitrator may respond within <strong>10 days</strong></li>
+    <li>Tribunal may be <strong>suspended</strong> pending determination (Registrar's discretion)</li>
+    <li>Registrar issues a <strong>reasoned order</strong> (final, not subject to appeal)</li>
+    <li>If challenge fails, Registrar may impose a <strong>fine</strong> on the challenging party</li></ul>`
+  },
+  {
+    rule: "Rule 11",
+    category: "tribunal",
+    question: "When can an arbitrator be replaced, and what happens to prior hearings?",
+    answer: `<strong>Grounds:</strong> Death, disability, withdrawal, or failure to act with due diligence.<br><br>
+    <strong>Prior hearings are NOT repeated where:</strong><ul>
+    <li>No witness examination has occurred, or</li>
+    <li>Examination occurred but a <strong>video, audio or verbatim transcript</strong> is available</li></ul>
+    In all other cases, the Tribunal consults parties on whether to repeat hearings.`
+  },
+  // PROCEDURE
+  {
+    rule: "Rule 12",
+    category: "procedure",
+    question: "What is the Tribunal's overarching objective in conducting proceedings?",
+    answer: `<strong>Fair, fast, economical, and final</strong> resolution of the dispute.<br><br>
+    Key powers include:<ul>
+    <li>Determine <strong>relevance and admissibility</strong> of evidence</li>
+    <li>Decide matters on a <strong>documents-only</strong> basis (unless both parties require oral hearing)</li>
+    <li>Impose <strong>time and page limits</strong> on submissions</li>
+    <li>Encourage <strong>amicable settlement</strong> (but no Tribunal member may act as mediator)</li></ul>`
+  },
+  {
+    rule: "Rule 13",
+    category: "procedure",
+    question: "When must the First Procedural Conference be held, and what key matters are addressed?",
+    answer: `Within <strong>10 days</strong> of Tribunal constitution.<br><br>
+    Key agenda items include: seat, applicable law, procedural rules, language, bifurcation, witness procedures, timeline, document production, and confidentiality.<br><br>
+    The Tribunal should issue a procedural order within <strong>5 days</strong> thereafter, including a full timetable up to the Award.`
+  },
+  {
+    rule: "Rule 14",
+    category: "procedure",
+    question: "Can a party amend its claim or counterclaim? What are the limits?",
+    answer: `Yes, unless the Tribunal finds amendment inappropriate due to:<ul>
+    <li><strong>Delay</strong> in making the amendment</li>
+    <li><strong>Prejudice</strong> to the other party</li>
+    <li>Any other relevant circumstances</li></ul>
+    <strong>Critical limit:</strong> An amended claim cannot fall <strong>outside the scope of the arbitration agreement</strong>.`
+  },
+  {
+    rule: "Rule 15",
+    category: "procedure",
+    question: "How is the Seat of Arbitration determined if parties have not agreed on it?",
+    answer: `The <strong>Tribunal determines</strong> the seat, having regard to <strong>all the circumstances of the case</strong>.`
+  },
+  {
+    rule: "Rule 16",
+    category: "procedure",
+    question: "How does the Tribunal determine applicable law?",
+    answer: `<ul>
+    <li>If parties have designated applicable law → Tribunal <strong>applies that law</strong></li>
+    <li>No prior agreement → Tribunal applies the law it <strong>deems appropriate</strong></li>
+    <li>Deciding <em>ex aequo et bono</em> is only available if <strong>all parties have expressly authorised</strong> it</li></ul>`
+  },
+  {
+    rule: "Rule 17",
+    category: "procedure",
+    question: "How is the language of the arbitration determined?",
+    answer: `If parties have not previously agreed, the <strong>Tribunal determines</strong> the language(s).<br><br>
+    The Tribunal may agree to use <strong>more than one language</strong>.<br><br>
+    Documents in other languages may require a <strong>translation</strong> as directed by the Tribunal (or CORD, if Tribunal not yet constituted).`
+  },
+  {
+    rule: "Rule 19",
+    category: "procedure",
+    question: "How are hearings conducted under the CORD Rules?",
+    answer: `<ul>
+    <li>Default: <strong>Online Platform</strong> (CORD's virtual rooms)</li>
+    <li>In-person hearings if all parties agree or Tribunal determines it necessary</li>
+    <li>If <strong>all parties request online</strong>, the Tribunal must hold hearings online (unless compelling circumstances exist)</li>
+    <li>If a party fails to appear without cause, Tribunal may <strong>proceed in absentia</strong></li></ul>`
+  },
+  {
+    rule: "Rule 20",
+    category: "procedure",
+    question: "What powers does the Tribunal have over witness evidence?",
+    answer: `<ul>
+    <li>Direct evidence in <strong>written or oral form</strong></li>
+    <li><strong>Limit</strong> number of witnesses or <strong>disallow</strong> any witness</li>
+    <li>Require parties to identify witnesses and <strong>relevance of testimony</strong></li>
+    <li>If a witness doesn't appear, the Tribunal may <strong>disregard or exclude</strong> written evidence</li>
+    <li>For online witnesses — require proof they are <strong>not being coached</strong> (e.g., observer, screen share)</li></ul>`
+  },
+  {
+    rule: "Rule 21",
+    category: "procedure",
+    question: "Can the Tribunal appoint its own experts?",
+    answer: `Yes. Following <strong>consultation with parties</strong>, the Tribunal may appoint one or more experts.<br><br>
+    The expert must deliver a <strong>written or oral report</strong>, which is uploaded on the Online Platform and shared with parties.<br><br>
+    Parties have the opportunity to <strong>comment</strong> on the report and, if requested, examine the expert at an oral hearing.`
+  },
+  {
+    rule: "Rule 22",
+    category: "procedure",
+    question: "When must jurisdictional objections be raised?",
+    answer: `<ul>
+    <li>General jurisdiction objections: no later than when filing the <strong>Response to the Notice of Arbitration</strong></li>
+    <li>Objections about Tribunal exceeding scope: within <strong>14 days</strong> of the matter allegedly outside scope arising</li></ul>
+    A party may object even if it <strong>nominated or participated in appointment</strong> of an arbitrator.<br>
+    Before Tribunal constitution, the <strong>Registrar</strong> assesses jurisdiction objections.`
+  },
+  {
+    rule: "Rule 23",
+    category: "procedure",
+    question: "What interim relief can the Tribunal grant?",
+    answer: `Subject to applicable law, interim measures include:<ul>
+    <li>Preservation, interim custody or sale of <strong>goods</strong> subject to arbitration</li>
+    <li><strong>Security for claim</strong></li>
+    <li><strong>Interim injunctions</strong></li>
+    <li>Detention, preservation or inspection of <strong>property</strong></li>
+    <li>Appointment of a <strong>receiver</strong></li>
+    <li>Any other measure that is <strong>just and convenient</strong></li></ul>
+    Parties may also seek interim relief from <strong>judicial authorities</strong> independently.`
+  },
+  {
+    rule: "Rule 24",
+    category: "procedure",
+    question: "When can multiple arbitrations be consolidated under the CORD Rules?",
+    answer: `The Tribunal may permit consolidation if:<ul>
+    <li>Applicable law permits consolidation <strong>without consent</strong> and relevant conditions are met, or</li>
+    <li><strong>All parties</strong> across all related arbitrations have <strong>consented</strong></li></ul>
+    <strong>Process:</strong> Claimant files separate NOAs → emails Registrar for consolidation → Registrar creates Consolidation VHR → Tribunal of first NOA hears the issue.`
+  },
+  {
+    rule: "Rule 25",
+    category: "procedure",
+    question: "Under what conditions can an additional party be joined to an arbitration?",
+    answer: `<ul>
+    <li>Applicable law permits joinder <strong>without consent</strong> and conditions are met, or</li>
+    <li><strong>All parties</strong> including the additional party have <strong>consented</strong></li></ul>
+    Application is made to the constituted Tribunal. A <strong>Joinder Virtual Hearing Room</strong> is created. If joinder is granted, the <strong>date of complete application</strong> is the date of commencement for the additional party.`
+  },
+  {
+    rule: "Rule 26",
+    category: "procedure",
+    question: "List 5 additional powers of the Tribunal under Rule 26.",
+    answer: `<ul>
+    <li>Order <strong>correction or rectification</strong> of any contract</li>
+    <li><strong>Modify time limits</strong> under the Rules</li>
+    <li>Conduct <strong>enquiries</strong> it considers necessary</li>
+    <li>Direct a party to <strong>produce documents</strong></li>
+    <li>Proceed with arbitration even if a party <strong>refuses to comply</strong> and sanction such party</li>
+    <li>Decide issues <strong>not expressly raised</strong> in pleadings (if brought to notice and opportunity given)</li>
+    <li>Determine claims of <strong>legal privilege</strong></li></ul>`
+  },
+  // AWARD & FEES
+  {
+    rule: "Rule 27.03",
+    category: "award",
+    question: "What is the deadline for the Tribunal to submit its Award?",
+    answer: `No later than <strong>30 days</strong> from the date on which the Tribunal <strong>declares the proceedings closed</strong>.<br><br>
+    The Registrar may <strong>extend</strong> this time limit in appropriate circumstances.<br><br>
+    The Registrar may <strong>penalise</strong> the Tribunal (fee deductions or replacement) for unjustified delay.`
+  },
+  {
+    rule: "Rule 27",
+    category: "award",
+    question: "What does the Award contain and how is it signed?",
+    answer: `<ul>
+    <li>Must be <strong>in writing</strong> with stated reasons</li>
+    <li>Specifies <strong>total costs</strong> (Tribunal fees, CORD admin fee, expert costs) and their apportionment</li>
+    <li>Applies <strong>costs follow the event</strong> principle (subject to justification for deviation)</li>
+    <li>May award <strong>simple or compound interest</strong></li>
+    <li>Signed <strong>digitally</strong> via the Online Platform; physical ink-signed copies provided on request</li>
+    <li>Decided by <strong>majority</strong> in a three-member Tribunal</li></ul>`
+  },
+  {
+    rule: "Rule 27.14",
+    category: "award",
+    question: "Is the CORD Award final and binding?",
+    answer: `<strong>Yes.</strong> By agreeing to arbitrate under CORD Rules, parties agree:<ul>
+    <li>The Award is <strong>final and binding</strong></li>
+    <li>They will implement it <strong>immediately and without delay</strong></li>
+    <li>They <strong>irrevocably waive</strong> any right to challenge or object to enforcement before any court in any jurisdiction (to the extent permitted by applicable law)</li></ul>`
+  },
+  {
+    rule: "Rule 28",
+    category: "award",
+    question: "Can an Award be corrected or clarified? What is the procedure?",
+    answer: `Yes, within <strong>30 days</strong> of receiving the Award, a party may request:<ul>
+    <li><strong>Correction</strong> of computational/clerical/typographical errors</li>
+    <li><strong>Additional Award</strong> on claims presented but not addressed</li>
+    <li><strong>Interpretation/clarification</strong> of ambiguous aspects</li></ul>
+    <strong>Process:</strong> Email Registrar → Registrar reinstates Primary VHR → Tribunal decides within 30 days.<br>
+    The Tribunal may also correct errors <strong>on its own initiative</strong> within 30 days.`
+  },
+  {
+    rule: "Rule 29",
+    category: "award",
+    question: "How are the fees of arbitration shared between the parties?",
+    answer: `<ul>
+    <li><strong>Notice fees:</strong> Claimant pays at filing</li>
+    <li><strong>Arbitrator appointment fees:</strong> <em>Equal share</em> within 10 days of the Response deadline</li>
+    <li><strong>Institutional + Arbitrator fees:</strong> <em>Equal share</em> within 10 days of the Response deadline</li>
+    <li>If one party defaults, the other may <strong>make good the shortfall</strong> within 10 days</li>
+    <li>Failure to pay may result in <strong>case closure</strong> by Registrar</li>
+    <li>A Tribunal shall <strong>not commence proceedings</strong> until fees are paid</li></ul>`
+  },
+  {
+    rule: "Rule 29 – Schedule",
+    category: "award",
+    question: "What are the Arbitrator Fees for a Priority Sector contested case?",
+    answer: `<strong>Priority Sector:</strong><ul>
+    <li>Arbitrator Fees (Contested): <strong>₹ 7,000</strong> per case</li>
+    <li>Arbitrator Fees (Ex-parte): <strong>₹ 2,000</strong> per case</li>
+    <li>Institution Fees (Contested): <strong>₹ 3,000</strong> per case</li>
+    <li>Institution Fees (Ex-parte): <strong>₹ 1,500</strong> per case</li>
+    <li>Appointment of Arbitrator: <strong>₹ 500</strong> per case</li>
+    <li>Notice Dispatch & Tracking: <strong>₹ 100</strong> per notice</li></ul>
+    <em>All prices exclusive of taxes and stamp duty.</em>`
+  },
+  {
+    rule: "Rule 29 – Schedule",
+    category: "award",
+    question: "What are the Non-Priority Sector Arbitrator Fees for a contested dispute up to ₹25 Lakh?",
+    answer: `<strong>Non-Priority Sector – Contested:</strong><br>
+    Dispute up to <strong>₹25 Lakh</strong>:<ul>
+    <li>Arbitrator Fees: <strong>₹ 40,000</strong></li>
+    <li>Institution Fees (inclusive of Arbitrator Appointment): <strong>₹ 15,000</strong></li></ul>
+    For Ex-parte up to ₹25 Lakh: Arbitrator Fees <strong>₹ 25,000</strong> + Institution Fees <strong>₹ 10,000</strong>`
+  },
+  // CONFIDENTIALITY & MISC
+  {
+    rule: "Rule 30",
+    category: "award",
+    question: "What is the confidentiality obligation under the CORD Rules?",
+    answer: `Subject to a contrary party agreement and applicable law, the following are <strong>private and confidential</strong>:<ul>
+    <li>The <strong>existence</strong> of the arbitration</li>
+    <li>The <strong>proceedings</strong></li>
+    <li>All <strong>hearings and meetings</strong></li>
+    <li>All <strong>transcripts, recordings, documents and material</strong> used in the proceedings</li></ul>`
+  },
+  {
+    rule: "Rule 31",
+    category: "award",
+    question: "Who is protected by the exclusion of liability clause?",
+    answer: `Protected from liability for negligence, act or omission:<ul>
+    <li><strong>Arbitrators</strong></li>
+    <li>Any <strong>person appointed by the Tribunal</strong> (including administrative secretaries)</li>
+    <li>CORD's <strong>directors, officers, representatives and employees</strong></li></ul>
+    None of the above can be compelled to act as a <strong>witness</strong> in legal proceedings connected to the arbitration.<br>
+    CORD will provide a party an <strong>electronic copy of the arbitral record with a tamper-proof certificate</strong> on request and payment of fees.`
+  }
+];
+
+// ── State ────────────────────────────────────────────────────
+let deck = [...ALL_CARDS];
+let currentIndex = 0;
+let isFlipped = false;
+let knownSet = new Set();
+let reviewSet = new Set();
+let activeFilter = 'all';
+let gridVisible = false;
+
+// ── Helpers ──────────────────────────────────────────────────
+function getCardId(card) { return card.rule + card.question.slice(0,20); }
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+}
+
+function buildDeck() {
+  if (activeFilter === 'all') deck = [...ALL_CARDS];
+  else if (activeFilter === 'review') deck = ALL_CARDS.filter(c => reviewSet.has(getCardId(c)));
+  else deck = ALL_CARDS.filter(c => c.category === activeFilter);
+  currentIndex = 0;
+  renderCard();
+  updateUI();
+}
+
+function renderCard() {
+  if (deck.length === 0) {
+    document.getElementById('deck-area').style.display = 'none';
+    document.getElementById('complete-screen').classList.add('visible');
+    document.getElementById('complete-msg').textContent =
+      activeFilter === 'review' ? 'No cards marked for review yet!' : 'This filter has no cards.';
+    return;
+  }
+
+  const screen = document.getElementById('complete-screen');
+  screen.classList.remove('visible');
+  document.getElementById('deck-area').style.display = 'flex';
+
+  const card = deck[currentIndex];
+  // Reset flip
+  isFlipped = false;
+  document.getElementById('flashcard').classList.remove('flipped');
+
+  document.getElementById('rule-tag').textContent = card.rule;
+  document.getElementById('question-text').textContent = card.question;
+  document.getElementById('back-category').textContent = categoryLabel(card.category);
+  document.getElementById('answer-text').innerHTML = card.answer;
+
+  updateUI();
+}
+
+function categoryLabel(cat) {
+  return { initiation: 'Initiation & Setup', tribunal: 'Tribunal Appointment', procedure: 'Procedure & Conduct', award: 'Award, Fees & Misc' }[cat] || cat;
+}
+
+function updateUI() {
+  const n = deck.length;
+  const i = currentIndex;
+  document.getElementById('hdr-current').textContent = n > 0 ? i + 1 : '—';
+  document.getElementById('hdr-total').textContent = n;
+  document.getElementById('progress-bar').style.width = n > 0 ? `${((i + 1) / n) * 100}%` : '0%';
+  document.getElementById('prevBtn').disabled = i === 0;
+  document.getElementById('nextBtn').disabled = i === n - 1;
+  document.getElementById('stat-known').textContent = knownSet.size;
+  document.getElementById('stat-total-s').textContent = ALL_CARDS.length;
+  document.getElementById('stat-review').textContent = reviewSet.size;
+  buildGrid();
+}
+
+// ── Actions ──────────────────────────────────────────────────
+function flipCard() {
+  isFlipped = !isFlipped;
+  document.getElementById('flashcard').classList.toggle('flipped', isFlipped);
+}
+
+function nextCard() {
+  if (currentIndex < deck.length - 1) { currentIndex++; renderCard(); }
+  else { showComplete(); }
+}
+
+function prevCard() {
+  if (currentIndex > 0) { currentIndex--; renderCard(); }
+}
+
+function markKnown() {
+  if (deck.length === 0) return;
+  knownSet.add(getCardId(deck[currentIndex]));
+  reviewSet.delete(getCardId(deck[currentIndex]));
+  nextCard();
+  updateUI();
+}
+
+function markReview() {
+  if (deck.length === 0) return;
+  reviewSet.add(getCardId(deck[currentIndex]));
+  knownSet.delete(getCardId(deck[currentIndex]));
+  updateUI();
+  nextCard();
+}
+
+function shuffleDeck() {
+  shuffle(deck);
+  currentIndex = 0;
+  renderCard();
+}
+
+function setFilter(filter, btn) {
+  activeFilter = filter;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  buildDeck();
+}
+
+function showComplete() {
+  document.getElementById('deck-area').style.display = 'none';
+  const s = document.getElementById('complete-screen');
+  s.classList.add('visible');
+  document.getElementById('complete-msg').textContent =
+    `You reviewed all ${deck.length} cards. ${knownSet.size} marked as known, ${reviewSet.size} flagged for review.`;
+}
+
+function restartDeck() {
+  buildDeck();
+  document.getElementById('complete-screen').classList.remove('visible');
+  document.getElementById('deck-area').style.display = 'flex';
+}
+
+// ── Grid view ────────────────────────────────────────────────
+function toggleGrid() {
+  gridVisible = !gridVisible;
+  const gv = document.getElementById('grid-view');
+  const btn = document.getElementById('gridToggleBtn');
+  gv.classList.toggle('visible', gridVisible);
+  btn.classList.toggle('active', gridVisible);
+  btn.textContent = gridVisible ? '✕ Close Grid' : '☰ All Cards';
+}
+
+function buildGrid() {
+  const gv = document.getElementById('grid-view');
+  gv.innerHTML = '';
+  deck.forEach((card, idx) => {
+    const div = document.createElement('div');
+    div.className = 'grid-card';
+    div.innerHTML = `<div class="gc-rule">${card.rule}</div><div class="gc-q">${card.question}</div>`;
+    div.onclick = () => {
+      currentIndex = idx;
+      renderCard();
+      toggleGrid();
+      gridVisible = false;
+      document.getElementById('grid-view').classList.remove('visible');
+      document.getElementById('gridToggleBtn').classList.remove('active');
+      document.getElementById('gridToggleBtn').textContent = '☰ All Cards';
+    };
+    gv.appendChild(div);
+  });
+}
+
+// ── Keyboard navigation ──────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') nextCard();
+  if (e.key === 'ArrowLeft') prevCard();
+  if (e.key === ' ') { e.preventDefault(); flipCard(); }
+  if (e.key === 'k') markKnown();
+  if (e.key === 'r') markReview();
+});
+
+// ── Init ─────────────────────────────────────────────────────
+renderCard();
+updateUI();
+</script>
+</body>
+</html>
